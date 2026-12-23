@@ -13,7 +13,6 @@ button{cursor:pointer;background:var(--soft);font-weight:700}
 button.primary{background:var(--pink);border-color:var(--pink);color:#fff}
 @media (prefers-color-scheme:dark){button.primary{color:#231019}}
 button:disabled{opacity:.45;cursor:default}
-button.quest{display:block;width:100%;text-align:left;margin:8px 0}
 textarea{width:100%;min-height:90px}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--pink)}
 input[type=number]{width:90px}
@@ -21,3 +20,38 @@ input[type=number]{width:90px}
 .bar{height:12px;background:var(--soft);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pink)}
 .verse{font-family:Georgia,serif;font-size:19px;user-select:none;-webkit-user-select:none}
 .clock{font-size:48px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+
+/* ---------- quest card deck (cards stay pastel in dark mode) ---------- */
+.center{text-align:center;justify-content:center}
+.table{display:flex;justify-content:center;align-items:center;height:320px;perspective:900px}
+.pcard{width:190px;height:272px;padding:8px;border-radius:20px;background:#fff;color:#4a2238;border:2px solid #f6c3da;box-shadow:0 5px 14px #7a1f4a2e}
+.frame{height:100%;border-radius:13px;border:2px dashed #f29ac0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px;text-align:center;line-height:1.25}
+.art svg{display:block;width:92px;height:92px}
+.front strong{font-size:17px;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.suit{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.meta{font-size:13px;color:#b02763}
+.front.project .frame{background:#ffeef5}
+.front.recurring .frame{background:#f3eeff;border-color:#b9a4ee}
+.front.errand .frame{background:#fff8e1;border-color:#efc766}
+.back .frame{justify-content:center;border-color:#fff;background:#ffb8d2 radial-gradient(#fff 3px,transparent 3.5px) 0 0/22px 22px}
+.back span{margin-top:10px;background:#fff;border-radius:20px;padding:3px 14px;font-weight:800;color:#d6337a}
+button.pile,button.pick{background:none;border:0;padding:0;border-radius:20px}
+button.pile{position:relative;width:190px;height:272px}
+button.pile .pcard{position:absolute;inset:0;transform:translate(calc((var(--i) - 2.5)*3px),calc((var(--i) - 2.5)*-3px)) rotate(calc((var(--i) - 2.5)*1.6deg));transition:transform .2s}
+.pile .pcard:nth-child(1){--i:0}.pile .pcard:nth-child(2){--i:1}.pile .pcard:nth-child(3){--i:2}
+.pile .pcard:nth-child(4){--i:3}.pile .pcard:nth-child(5){--i:4}.pile .pcard:nth-child(6){--i:5}
+button.pile:not(:disabled):hover .pcard:last-child{transform:translateY(-16px) rotate(-3deg)}
+button.pile.empty{visibility:hidden}
+.pile.shuffling .pcard{animation:riffle-left .42s ease-in-out 2;animation-delay:calc(var(--i)*12ms)}
+.pile.shuffling .pcard:nth-child(even){animation-name:riffle-right}
+@keyframes riffle-left{50%{transform:translate(-95px,8px) rotate(-14deg)}}
+@keyframes riffle-right{50%{transform:translate(95px,-8px) rotate(14deg)}}
+.reveal{animation:flip .5s ease-out}
+@keyframes flip{from{transform:rotateY(90deg) scale(.9)}to{transform:none}}
+summary{cursor:pointer;font-weight:800;text-align:center;padding:10px}
+.spread{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-bottom:18px}
+.slot .pcard{width:160px;height:232px;font-weight:400}
+.slot .art svg{width:70px;height:70px}
+.slot .front strong{font-size:15px}
+button.pick{transition:transform .15s}button.pick:hover{transform:translateY(-6px) rotate(-2deg)}
+@media (prefers-reduced-motion:reduce){.reveal,.pile.shuffling .pcard{animation:none}button.pile .pcard,button.pick{transition:none}}

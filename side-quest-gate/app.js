@@ -83,22 +83,6 @@ function addQuestForm() {
   }));
 }
 
-function questList() {
-  const groups = [['project', 'Projects'], ['recurring', 'Recurring'], ['errand', 'Errands & tasks']];
-  screen(h('h1', { textContent: 'Pick your side quest' }),
-    ...groups.map(([type, title]) => {
-      const list = S.quests.filter(q => q.type === type && !q.finished);
-      return card(h('h2', { textContent: title }), list.length ? list.map(q => row(
-        btn(q.name + (type === 'project' ? `  ·  Lv ${level(q.xp)}` : ''), async () => {
-          await commit({ active: { questId: q.id, timerIds: S.active?.timerIds || [], tabs: {}, startedAt: 0 } }); go('#home');
-        }, 'grow'),
-        type === 'project' && btn('Notes', () => go('#log=' + q.id)),
-        btn('✕', async () => { if (confirm(`Delete "${q.name}" and its notes?`)) { await commit({ quests: S.quests.filter(x => x.id !== q.id) }); render(); } })
-      )) : h('p', { className: 'muted', textContent: 'Nothing here yet.' }));
-    }),
-    card(h('h2', { textContent: 'Add one' }), addQuestForm()));
-}
-
 function addTimerForm() {
   const name = field('Timer name'), url = field('Website, e.g. forestapp.cc');
   return row(name, url, btn('Add timer', async () => {
