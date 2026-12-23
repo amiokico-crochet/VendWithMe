@@ -4,7 +4,7 @@ const api = globalThis.browser ?? globalThis.chrome;
 const DEFAULTS = {
   sites: [],
   timers: [
-    { id: 'pixeldoro', name: 'Pixeldoro', url: 'https://pixeldoro.io', steps: [] },
+    { id: 'pixeldoro', name: 'Pixeldoro', url: '', shortcut: 'Open Pixeldoro', steps: [] },
     { id: 'lofitown', name: 'lofi.town', url: 'https://lofi.town', steps: [] },
     { id: 'focumon', name: 'Focumon', url: 'https://focumon.com', steps: [] }
   ],
@@ -13,13 +13,16 @@ const DEFAULTS = {
     .map((name, i) => ({ id: 'p' + i, name, type: 'project', xp: 0, progress: 0, log: [] })),
   verses: [{ ref: 'Psalm 46:10 (KJV)', text: 'Be still, and know that I am God: I will be exalted among the heathen, I will be exalted in the earth.' }],
   xp: 0, learned: {}, breakBanked: false, breakUntil: 0, emergencyMonth: '', emergencyUntil: 0, passes: {},
-  active: null, teaching: null,
+  active: null, task: null, teaching: null,
   settings: { verseMinutes: 10, emergencyMinutes: 15, minQuestMinutes: 5 }
 };
 
 async function load() {
   const s = await api.storage.local.get(null);
-  return { ...structuredClone(DEFAULTS), ...s };
+  const state = { ...structuredClone(DEFAULTS), ...s };
+  // Pixeldoro used to be opened as a website; it is now the installed app.
+  state.timers = state.timers.map(t => t.id === 'pixeldoro' && t.url === 'https://pixeldoro.io' && !t.steps.length ? structuredClone(DEFAULTS.timers[0]) : t);
+  return state;
 }
 const save = patch => api.storage.local.set(patch);
 
@@ -57,6 +60,7 @@ function blockedBy(state, url, now = Date.now()) {
   }
   const site = state.sites.find(s => matches(host, s));
   if (!site) return null;
+  if (state.task?.site === site) return null; // open for a stated task; task.js asks when time is up
   if (state.timers.some(t => matches(host, hostOf(t.url)))) return null; // timer sites stay open
   if (now < state.breakUntil || now < state.emergencyUntil || now < (state.passes[site] || 0)) return null;
   return site;

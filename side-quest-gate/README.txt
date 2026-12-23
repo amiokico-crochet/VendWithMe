@@ -11,6 +11,10 @@ IPAD AND ANDROID
 Chrome on iPad and Android does not run extensions, so this will not work there as is.
 See CLAUDE.md for the options.
 
+PIXELDORO APP (Mac)
+Open Apple's Shortcuts app, make a new shortcut, add the action "Open App", choose Pixeldoro,
+and name the shortcut exactly: Open Pixeldoro. The first time, allow Chrome to open Shortcuts.
+
 FIRST RUN
 - Click the extension icon > Settings: add blocked sites and your verses.
 - Check the timer web addresses match the ones you use.

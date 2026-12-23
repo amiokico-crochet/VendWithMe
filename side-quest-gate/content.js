@@ -1,11 +1,13 @@
 (() => {
   if (window.top !== window) return;
   let expiry;
+  const panel = taskPanel();
 
   async function check() {
     const state = await load();
     clearTimeout(expiry);
     if (blockedBy(state, location.href)) {
+      panel.remove();
       document.documentElement.style.visibility = 'hidden';
       document.querySelectorAll('video,audio').forEach(m => m.pause());
       api.runtime.sendMessage({ type: 'gate', url: location.href });
@@ -13,6 +15,7 @@
     }
     document.documentElement.style.visibility = '';
     hideSuggestions(videoLocked(state, location.href));
+    panel.update(state, location.href);
     const left = accessEnds(state, location.href) - Date.now();
     if (left > 0) expiry = setTimeout(check, left + 200);
   }
@@ -28,7 +31,7 @@
   check();
   addEventListener('pageshow', check);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-  api.storage.onChanged.addListener(c => { if (c.active || c.quests || c.sites || c.breakUntil || c.passes || c.emergencyUntil) check(); });
+  api.storage.onChanged.addListener(c => { if (c.task || c.active || c.quests || c.sites || c.breakUntil || c.passes || c.emergencyUntil) check(); });
 
   // ---------- pressing "start" on timer sites ----------
   const sleep = ms => new Promise(r => setTimeout(r, ms));

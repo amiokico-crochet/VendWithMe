@@ -29,6 +29,7 @@ async function render() {
   const [view, arg] = location.hash.slice(1).split('=');
   if (view === 'gate') { sessionStorage.setItem('target', decodeURIComponent(arg)); return gate(); }
   if (view === 'setup') return setup();
+  if (view === 'task') return taskForm();
   if (view === 'log') return questPage(arg);
   if (S.active) return S.active.startedAt ? running() : timerPick();
   if (view === 'quests') return questList();
@@ -63,8 +64,24 @@ function gate() {
   screen(card(h('h1', { textContent: 'Perform a side quest to continue 🗡️' }),
       h('p', { className: 'muted', textContent: locked ? 'Only the videos saved on this quest can play right now.' : hostOf(url) + ' is locked.' }),
       row(btn(S.active ? 'Back to my quest' : 'Choose a side quest', () => go(S.active ? '#home' : '#quests'), 'primary'),
-        !locked && btn('Not right now', () => go('#verse')))),
+        !locked && btn('Not right now', () => go('#verse'))),
+      !locked && row(btn('📝 I need this site for a task', () => go('#task')))),
     breakButtons(locked), stats());
+}
+
+function taskForm() {
+  const url = target();
+  const site = url && blockedBy(S, url);
+  if (!site || videoLocked(S, url)) return proceed();
+  const why = h('textarea', { placeholder: 'Why are you opening it? e.g. Post the new yarn drop', ariaLabel: 'Why are you opening this site?' });
+  const minutes = h('input', { type: 'number', min: 1, max: 120, placeholder: 'min', ariaLabel: 'Minutes you think it will take' });
+  screen(card(h('h1', { textContent: `What do you need on ${site}? 📝` }), why,
+    row(h('span', { className: 'grow', textContent: 'How many minutes will it take? (up to 120)' }), minutes),
+    row(btn('Start timer and open', async () => {
+      const m = Math.min(120, Math.round(Number(minutes.value)));
+      if (why.value.trim().length < 5 || !(m >= 1)) return alert('Say why you need it, and how many minutes.');
+      await commit({ task: { site, reason: why.value.trim(), minutes: m, until: Date.now() + m * 60000 } }); proceed();
+    }, 'primary'), btn('Never mind', () => go('#home')))));
 }
 
 function home() {
@@ -85,19 +102,26 @@ function addQuestForm() {
 }
 
 function addTimerForm() {
-  const name = field('Timer name'), url = field('Website, e.g. forestapp.cc');
+  const name = field('Timer name'), url = field('Website, or app: its Shortcut name');
   return row(name, url, btn('Add timer', async () => {
-    const u = validUrl(url.value.trim());
-    if (!u) return alert('Enter a website address.');
-    await commit({ timers: [...S.timers, { id: uid(), name: name.value.trim() || hostOf(u), url: u, steps: [] }] });
+    const text = url.value.trim(), u = validUrl(text);
+    if (!text) return alert('Enter a website address, or the name of a Shortcut that opens the app.');
+    const timer = u ? { url: u } : { url: '', shortcut: text };
+    await commit({ timers: [...S.timers, { id: uid(), name: name.value.trim() || (u ? hostOf(u) : text), ...timer, steps: [] }] });
     render();
   }));
 }
+
+const openApp = name => { location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(name); };
 
 // Opens each chosen timer that isn't already open.
 async function openTimers() {
   const tabs = { ...S.active.tabs };
   for (const t of S.timers.filter(t => S.active.timerIds.includes(t.id))) {
+    if (t.shortcut) { // an installed app: Apple's Shortcuts opens it
+      if (!tabs[t.id]) { openApp(t.shortcut); tabs[t.id] = 'app'; }
+      continue;
+    }
     try { if (tabs[t.id]) { await api.tabs.get(tabs[t.id]); continue; } } catch {}
     tabs[t.id] = (await api.tabs.create({ url: t.url, active: false })).id;
   }
@@ -121,7 +145,7 @@ function timerPick() {
           const ids = S.active.timerIds.filter(i => i !== t.id); if (box.checked) ids.push(t.id);
           commit({ active: { ...S.active, timerIds: ids } });
         } });
-        return h('label', { className: 'row' }, box, t.name);
+        return h('label', { className: 'row' }, box, t.name, t.shortcut ? ' (app)' : '');
       }),
       h('p', { className: 'muted', textContent: 'Missing a timer? Add it here:' }), addTimerForm(),
       row(btn('Open selected timers', async () => { await openTimers(); status.textContent = 'Timers are open. Log in if needed, then hit Start.'; }),
@@ -129,7 +153,7 @@ function timerPick() {
           e.target.disabled = true; status.textContent = 'Starting your timers…';
           await openTimers();
           const chosen = S.timers.filter(t => S.active.timerIds.includes(t.id));
-          const results = await Promise.all(chosen.map(async t => ({ name: t.name, ok: await pressStart(S.active.tabs[t.id], t.steps) })));
+          const results = await Promise.all(chosen.map(async t => t.shortcut ? { name: t.name, app: true } : ({ name: t.name, ok: await pressStart(S.active.tabs[t.id], t.steps) })));
           await commit({ active: { ...S.active, startedAt: Date.now(), results } });
           render();
         }, 'primary')),
@@ -168,7 +192,7 @@ function running() {
     doneBtn.textContent = ms < need ? `✓ Done (unlocks in ${Math.ceil((need - ms) / 60000)} min)` : '✓ Done';
   };
   screen(card(h('h1', { textContent: q.name }), clock,
-      (S.active.results || []).map(r => h('p', { className: 'muted', textContent: r.ok ? `✓ ${r.name}: pressed start` : `! ${r.name}: couldn't press start, tap it yourself (or teach it in Settings)` })),
+      (S.active.results || []).map(r => h('p', { className: 'muted', textContent: r.app ? `↗ ${r.name}: press start in the app` : r.ok ? `✓ ${r.name}: pressed start` : `! ${r.name}: couldn't press start, tap it yourself (or teach it in Settings)` })),
       (q.videos || []).map(v => row(btn('▶ ' + v.title, () => openVideo(v.id), 'grow'))),
       note, q.type === 'project' && row('Progress %', progress),
       row(doneBtn, btn('Abandon quest', async () => { if (confirm('Abandon with no XP or break?')) { await commit({ active: null }); go('#home'); } }))),
@@ -259,7 +283,7 @@ function setup() {
   const file = h('input', { type: 'file', accept: '.json', onchange: async () => {
     try {
       const d = JSON.parse(await file.files[0].text());
-      if (![d.sites, d.quests, d.timers, d.verses].every(Array.isArray) || !d.timers.every(t => validUrl(t.url))) throw 0;
+      if (![d.sites, d.quests, d.timers, d.verses].every(Array.isArray) || !d.timers.every(t => t.shortcut || validUrl(t.url))) throw 0;
       const patch = {}; for (const k of ['sites', 'quests', 'timers', 'verses', 'xp', 'settings', 'learned']) if (k in d) patch[k] = d[k];
       await commit(patch); render();
     } catch { alert("That doesn't look like a Side Quest Gate backup."); }
@@ -278,8 +302,9 @@ function setup() {
         await commit({ verses: [...S.verses, { ref: ref.value.trim(), text: text.value.trim() }] }); render();
       }))),
     card(h('h2', { textContent: 'Timers' }),
-      list(S.timers, t => `${t.name}${t.steps.length ? ' (taught)' : ''}`, i => commit({ timers: S.timers.filter((_, j) => j !== i) }),
-        t => btn('Teach start button', async () => { await commit({ teaching: { id: t.id, until: Date.now() + 10 * 60000, count: 0 } }); api.tabs.create({ url: t.url }); })),
+      h('p', { className: 'muted', textContent: 'For an app: in Apple Shortcuts make a shortcut with one "Open App" action, and name it exactly as shown here, e.g. Open Pixeldoro.' }),
+      list(S.timers, t => `${t.name}${t.shortcut ? ` (app, shortcut “${t.shortcut}”)` : t.steps.length ? ' (taught)' : ''}`, i => commit({ timers: S.timers.filter((_, j) => j !== i) }),
+        t => t.shortcut ? btn('Test open', () => openApp(t.shortcut)) : btn('Teach start button', async () => { await commit({ teaching: { id: t.id, until: Date.now() + 10 * 60000, count: 0 } }); api.tabs.create({ url: t.url }); })),
       addTimerForm()),
     card(h('h2', { textContent: 'Rules' }), num('verseMinutes', 'Minutes unlocked after a verse'),
       num('emergencyMinutes', 'Emergency break length (minutes)'), num('minQuestMinutes', 'Minimum quest length before Done (minutes)')),

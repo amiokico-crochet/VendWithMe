@@ -9,6 +9,9 @@ Anti-doomscroll website blocker for Ami. Plain Manifest V3 web extension, no bui
 - Done gives anti-doomscroll XP, and project XP, notes and progress for projects.
 - Declining a quest requires typing one of the user's Bible verses.
 - New quests get a fitting picture by themselves (built-in library, no web requests), and learn from the user's corrections.
+- "I need this site for a task": state why and estimate minutes; countdown on the site, then "did you finish?"
+  Yes gives the 5-minute break, No restarts a timer, Skip locks the site again.
+- Pixeldoro is the installed app (user has it on phone, Mac, iPad), opened via an Apple Shortcut named "Open Pixeldoro".
 - A quest can have YouTube videos saved ahead of time. While it runs only those play; all other YouTube is locked
   (verse and 5-minute break don't override; emergency break does).
 - One emergency break per month. One 5-minute break earned after a finished quest.
