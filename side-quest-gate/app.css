@@ -34,6 +34,9 @@ input[type=number]{width:90px}
 .meta{font-size:12px;font-weight:700;color:#a3286a}
 .front.recurring .frame{--tint:#eee6ff;--edge:#a98ee8}
 .front.errand .frame{--tint:#fff3cf;--edge:#e9b84a}
+.sticker{display:flex;height:100%;align-items:center;justify-content:center;font-size:58px;line-height:1;filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 3px 2px #7a1f4a40)}
+.slot .sticker{font-size:44px}
+.choices{display:flex;flex-wrap:wrap;gap:6px}.choices button{width:52px;height:52px;padding:5px;font-size:24px;line-height:1}
 .back .frame{justify-content:center;--edge:#fff;background:radial-gradient(circle at 50% 50%,#fff 2.5px,transparent 3px) 0 0/24px 24px,repeating-linear-gradient(45deg,#ff8fbd 0 12px,#ff9fc6 12px 24px)}
 .medal{width:104px;height:104px;border-radius:50%;background:#fff;padding:9px;box-shadow:0 0 0 4px #ffd3e4,0 0 0 6px #fff}
 .back span{margin-top:18px;background:#fff;border-radius:20px;padding:4px 16px;font-weight:800;color:#c2367a}

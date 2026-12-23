@@ -41,7 +41,28 @@ const ART = {
   star: g('#d99a1e', `<path d="M50 8l12 25 28 4-20 20 5 29-25-14-25 14 5-29-20-20 28-4Z" fill="#ffe08a"/>`) + face(50, 50),
   bow: g('#c2367a', `<g fill="#ff8fbd"><path d="M46 46C30 22 10 24 12 46s20 26 34 6Z"/><path d="M54 46c16-24 36-22 34 0s-20 26-34 6Z"/><path d="M45 55 32 82l10-3 5 9 7-31Z"/><path d="M55 55l13 27-10-3-5 9-7-31Z"/><circle cx="50" cy="49" r="11"/></g>`) + face(50, 47, .5)
 };
-// First match wins; anything else gets the picture for its type.
-const PICTURES = [[/milk/i, 'milk'], [/class|fiber|fibre|knit|weav/i, 'needles'], [/crochet|yarn/i, 'yarn'], [/koi|fish/i, 'koi'],
-  [/devotion|bible|pray|peace|church/i, 'dove'], [/vend|market|booth|shop|store/i, 'stall'], [/slime/i, 'slime'], [/konmari|tidy|clean|declutter|laundry/i, 'tidy']];
-const pictureFor = (q, fallback) => (PICTURES.find(([re]) => re.test(q.name)) || [, fallback])[1];
+// ---------- choosing a picture ----------
+// Drawn pictures first, then the sticker library. The first match wins.
+const PICTURES = [[/milk yarn/i, 'milk'], [/fiber|fibre|knit|weav/i, 'needles'], [/crochet|yarn|amigurumi/i, 'yarn'], [/\bkoi\b|fish/i, 'koi'],
+  [/devotion|bible|pray|church|worship/i, 'dove'], [/vend|market|booth/i, 'stall'], [/slime/i, 'slime'], [/konmari|tidy|declutter|organi[sz]/i, 'tidy']];
+// sticker, then the word beginnings that call for it
+const STICKERS = [['🏃', 'run|jog|sprint|marathon'], ['🚶', 'walk|steps'], ['🏋️', 'gym|workout|lift|exercise|strength'], ['🧘', 'yoga|stretch|meditat|pilates'],
+  ['🚴', 'bike|biking|cycl'], ['🏊', 'swim|pool'], ['💃', 'dance|dancing'], ['🧺', 'laundry|wash clothes|fold'], ['🍽️', 'dish'], ['🧹', 'clean|sweep|vacuum|mop|chore'],
+  ['🗑️', 'trash|garbage|recycl'], ['🛏️', 'bed|sleep|nap'], ['🛁', 'bath|shower'], ['🪥', 'teeth|floss'], ['🧴', 'skincare|lotion|sunscreen'], ['💊', 'medicine|meds|vitamin|pill'],
+  ['💧', 'water|hydrat'], ['🪴', 'plant|garden'], ['🛒', 'grocer|errand'], ['🍳', 'cook|breakfast|lunch|dinner|meal'], ['🧁', 'bake|baking|cake|cookie|dessert'], ['☕', 'coffee|tea|matcha'],
+  ['🐶', 'dog|puppy'], ['🐱', 'cat|kitten|litter'], ['📦', 'ship|package|parcel|order|mail'], ['📧', 'email|inbox'], ['📞', 'call|phone'], ['📱', 'post|instagram|tiktok|social|content'],
+  ['📸', 'photo|picture|camera'], ['🎬', 'video|film|edit|reel'], ['💻', 'code|website|computer|app'], ['💰', 'budget|money|bill|tax|bank|invoice|sales'], ['📚', 'read|book|study|homework|learn'],
+  ['✍️', 'write|writing|journal|blog|essay'], ['🎨', 'art|draw|paint|design|sketch'], ['🧵', 'sew|embroid|stitch|thread'], ['🎵', 'music|song|practice piano|sing'], ['🎹', 'piano|keyboard'], ['🎸', 'guitar|ukulele'],
+  ['🚗', 'car|drive|gas'], ['🩺', 'doctor|dentist|appointment|clinic'], ['💅', 'nail|manicure'], ['💇', 'hair'], ['🎁', 'gift|present|birthday'], ['✈️', 'travel|trip|flight|pack'], ['🗓️', 'plan|schedule|calendar'], ['👩‍🏫', 'class|teach|lesson']];
+const STOP = new Set(['the', 'and', 'for', 'with', 'you', 'your', 'some', 'new', 'from', 'out', 'business', 'tracker', 'project', 'daily']);
+const words = name => (name.toLowerCase().match(/\p{L}{3,}/gu) || []).filter(w => !STOP.has(w));
+// Your own choice for this card wins, then what was learned from your other choices.
+function pictureFor(q, learned, fallback) {
+  if (q.pic) return q.pic;
+  const known = words(q.name).map(w => learned[w]).filter(Boolean);
+  if (known.length) return known[0];
+  const drawn = PICTURES.find(([re]) => re.test(q.name));
+  if (drawn) return drawn[1];
+  const sticker = STICKERS.find(([, keys]) => new RegExp(`\\b(${keys})`, 'i').test(q.name));
+  return sticker ? sticker[0] : fallback;
+}

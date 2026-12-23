@@ -41,10 +41,10 @@ function stats() {
   return card(h('h2', { textContent: `Anti-doomscroll level ${level(S.xp)} ✨` }), xpBar(S.xp),
     h('p', { className: 'muted', textContent: `${S.xp} XP total · ${100 - S.xp % 100} to next level` }));
 }
-function breakButtons() {
+function breakButtons(noShortBreak) {
   const used = S.emergencyMonth === month();
   return row(
-    S.breakBanked && btn('☕ Use my 5-minute break', async () => { await commit({ breakBanked: false, breakUntil: Date.now() + 5 * 60000 }); proceed(); }),
+    !noShortBreak && S.breakBanked && btn('☕ Use my 5-minute break', async () => { await commit({ breakBanked: false, breakUntil: Date.now() + 5 * 60000 }); proceed(); }),
     h('button', { type: 'button', disabled: used, textContent: used ? 'Emergency break used this month' : `🚨 Emergency break (${S.settings.emergencyMinutes} min, 1 per month)`,
       onclick: async () => {
         if (!confirm('Use your one emergency break for this month?')) return;
@@ -59,11 +59,12 @@ function proceed() {
 function gate() {
   const url = target();
   if (url && !blockedBy(S, url)) return proceed();
+  const locked = videoLocked(S, url);
   screen(card(h('h1', { textContent: 'Perform a side quest to continue 🗡️' }),
-      h('p', { className: 'muted', textContent: hostOf(url) + ' is locked.' }),
+      h('p', { className: 'muted', textContent: locked ? 'Only the videos saved on this quest can play right now.' : hostOf(url) + ' is locked.' }),
       row(btn(S.active ? 'Back to my quest' : 'Choose a side quest', () => go(S.active ? '#home' : '#quests'), 'primary'),
-        btn('Not right now', () => go('#verse')))),
-    breakButtons(), stats());
+        !locked && btn('Not right now', () => go('#verse')))),
+    breakButtons(locked), stats());
 }
 
 function home() {
@@ -168,10 +169,46 @@ function running() {
   };
   screen(card(h('h1', { textContent: q.name }), clock,
       (S.active.results || []).map(r => h('p', { className: 'muted', textContent: r.ok ? `✓ ${r.name}: pressed start` : `! ${r.name}: couldn't press start, tap it yourself (or teach it in Settings)` })),
+      (q.videos || []).map(v => row(btn('▶ ' + v.title, () => openVideo(v.id), 'grow'))),
       note, q.type === 'project' && row('Progress %', progress),
       row(doneBtn, btn('Abandon quest', async () => { if (confirm('Abandon with no XP or break?')) { await commit({ active: null }); go('#home'); } }))),
     breakButtons());
   tick(); ticker = setInterval(tick, 1000);
+}
+
+const openVideo = id => api.tabs.create({ url: 'https://www.youtube.com/watch?v=' + id });
+const saveQuest = async (id, patch) => { await commit({ quests: S.quests.map(x => x.id === id ? { ...x, ...patch } : x) }); render(); };
+
+function pictureCard(q) {
+  const choose = async pic => {
+    const learned = { ...S.learned };
+    for (const w of words(q.name)) pic ? learned[w] = pic : delete learned[w];
+    await commit({ learned });
+    await saveQuest(q.id, { pic });
+  };
+  const own = field('Or type any emoji');
+  return card(h('h2', { textContent: 'Card picture' }),
+    h('p', { className: 'muted', textContent: 'Your pick is remembered for new quests with similar words.' }),
+    h('div', { className: 'choices' }, [...Object.keys(ART), ...STICKERS.map(s => s[0])].map(name => {
+      const b = btn('', () => choose(name), name === pictureFor(q, S.learned, SUITS[q.type].art) ? 'primary' : '');
+      b.append(Object.hasOwn(ART, name) ? art(name) : name); b.ariaLabel = 'Use picture ' + name;
+      return b;
+    })),
+    row(own, btn('Use it', () => own.value.trim() && choose([...new Intl.Segmenter().segment(own.value.trim())][0].segment)), btn('Pick for me', () => choose(''))));
+}
+function videoCard(q) {
+  const videos = q.videos || [];
+  const url = field('YouTube link'), title = field('Name, e.g. Granny square tutorial');
+  return card(h('h2', { textContent: 'Videos allowed during this quest' }),
+    videos.map(v => row(h('span', { className: 'grow', textContent: v.title }),
+      !S.active && btn('✕', () => saveQuest(q.id, { videos: videos.filter(x => x.id !== v.id) })))),
+    S.active ? h('p', { className: 'muted', textContent: 'Videos can only be changed when no quest is running, so choose them ahead of time.' })
+      : [row(url), row(title, btn('Allow this video', () => {
+        const id = videoId(url.value.trim());
+        if (!id) return alert('Paste the link to one YouTube video.');
+        saveQuest(q.id, { videos: [...videos.filter(x => x.id !== id), { id, title: title.value.trim() || 'Quest video ' + (videos.length + 1) }] });
+      }, 'primary'))],
+    h('p', { className: 'muted', textContent: 'While this quest runs, every other YouTube page and video is locked.' }));
 }
 
 function questPage(id) {
@@ -185,6 +222,7 @@ function questPage(id) {
       await commit({ quests: S.quests.map(x => x.id === id ? { ...x, log, progress: Math.min(100, Math.max(0, Number(progress.value) || 0)) } : x) });
       render();
     }, 'primary'))),
+    pictureCard(q), videoCard(q),
     card(h('h2', { textContent: 'Review notes' }), q.log.length ? q.log.map(l => h('p', {},
       h('span', { className: 'muted', textContent: `${l.date}${l.minutes ? ' · ' + l.minutes + ' min' : ''}` }), h('br'), l.note || '(no note)')) : h('p', { className: 'muted', textContent: 'No entries yet.' })),
     btn('← Quests', () => go('#quests')));
@@ -222,7 +260,7 @@ function setup() {
     try {
       const d = JSON.parse(await file.files[0].text());
       if (![d.sites, d.quests, d.timers, d.verses].every(Array.isArray) || !d.timers.every(t => validUrl(t.url))) throw 0;
-      const patch = {}; for (const k of ['sites', 'quests', 'timers', 'verses', 'xp', 'settings']) if (k in d) patch[k] = d[k];
+      const patch = {}; for (const k of ['sites', 'quests', 'timers', 'verses', 'xp', 'settings', 'learned']) if (k in d) patch[k] = d[k];
       await commit(patch); render();
     } catch { alert("That doesn't look like a Side Quest Gate backup."); }
   } });
@@ -247,7 +285,7 @@ function setup() {
       num('emergencyMinutes', 'Emergency break length (minutes)'), num('minQuestMinutes', 'Minimum quest length before Done (minutes)')),
     card(h('h2', { textContent: 'Backup / move to another device' }),
       row(btn('Export', () => {
-        const data = {}; for (const k of ['sites', 'quests', 'timers', 'verses', 'xp', 'settings']) data[k] = S[k];
+        const data = {}; for (const k of ['sites', 'quests', 'timers', 'verses', 'xp', 'settings', 'learned']) data[k] = S[k];
         h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })), download: 'sidequest-backup.json' }).click();
       }), file)));
 }

@@ -12,13 +12,23 @@
       return;
     }
     document.documentElement.style.visibility = '';
+    hideSuggestions(videoLocked(state, location.href));
     const left = accessEnds(state, location.href) - Date.now();
     if (left > 0) expiry = setTimeout(check, left + 200);
   }
+  // hides the sidebar, end screen and next button while only quest videos are allowed
+  let style;
+  function hideSuggestions(on) {
+    if (!on) return style?.remove();
+    style ??= Object.assign(document.createElement('style'), { textContent: '#secondary,#related,ytd-miniplayer,ytm-item-section-renderer,.ytp-endscreen-content,.ytp-ce-element,.ytp-autonav-endscreen,.ytp-next-button{display:none!important}' });
+    document.documentElement.append(style);
+  }
+  let here = location.href;
+  setInterval(() => { if (location.href !== here) { here = location.href; check(); } }, 300);
   check();
   addEventListener('pageshow', check);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-  api.storage.onChanged.addListener(c => { if (c.sites || c.breakUntil || c.passes || c.emergencyUntil) check(); });
+  api.storage.onChanged.addListener(c => { if (c.active || c.quests || c.sites || c.breakUntil || c.passes || c.emergencyUntil) check(); });
 
   // ---------- pressing "start" on timer sites ----------
   const sleep = ms => new Promise(r => setTimeout(r, ms));

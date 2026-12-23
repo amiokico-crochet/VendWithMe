@@ -8,6 +8,9 @@ Anti-doomscroll website blocker for Ami. Plain Manifest V3 web extension, no bui
   (Pixeldoro, lofi.town, Focumon, plus any they add); they auto-open, and Start presses start on each.
 - Done gives anti-doomscroll XP, and project XP, notes and progress for projects.
 - Declining a quest requires typing one of the user's Bible verses.
+- New quests get a fitting picture by themselves (built-in library, no web requests), and learn from the user's corrections.
+- A quest can have YouTube videos saved ahead of time. While it runs only those play; all other YouTube is locked
+  (verse and 5-minute break don't override; emergency break does).
 - One emergency break per month. One 5-minute break earned after a finished quest.
 - Look: kawaii, pink. Side quests are a deck of cute cards that can be shuffled.
 

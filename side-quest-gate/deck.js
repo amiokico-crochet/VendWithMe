@@ -12,7 +12,8 @@ const SUITS = {
 
 function art(name) {
   const el = h('div', { className: 'art' });
-  el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[name]}</svg>`;
+  if (Object.hasOwn(ART, name)) el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[name]}</svg>`;
+  else el.append(h('span', { className: 'sticker', textContent: name }));
   return el;
 }
 
@@ -20,7 +21,7 @@ const cardBack = () => h('div', { className: 'pcard back' }, h('div', { classNam
   h('div', { className: 'medal' }, art('bow')), h('span', { textContent: 'side quest' })));
 function cardFace(q) {
   const s = SUITS[q.type];
-  const scene = art(pictureFor(q, s.art));
+  const scene = art(pictureFor(q, S.learned, s.art));
   scene.className = 'art scene';
   return h('div', { className: `pcard front ${q.type}` }, h('div', { className: 'frame' },
     h('span', { className: 'suit', textContent: `♥ ${s.label} ♥` }), scene, h('strong', { textContent: q.name }),
@@ -81,7 +82,7 @@ function questList() {
     return list.length ? [h('h2', { textContent: s.title }), h('div', { className: 'spread' }, list.map(q => h('div', { className: 'slot' },
       h('button', { type: 'button', className: 'pick', ariaLabel: `Choose ${q.name}`, onclick: () => acceptQuest(q.id) }, cardFace(q)),
       h('div', { className: 'row center' },
-        type === 'project' && btn('Notes', () => go('#log=' + q.id)),
+        btn('Edit', () => go('#log=' + q.id)),
         btn('✕', async () => { if (confirm(`Delete "${q.name}" and its notes?`)) { await commit({ quests: S.quests.filter(x => x.id !== q.id) }); render(); } })))))] : null;
   });
 
