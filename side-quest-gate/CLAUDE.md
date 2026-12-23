@@ -13,7 +13,7 @@ Anti-doomscroll website blocker for Ami. Plain Manifest V3 web extension, no bui
 
 ## Files
 core.js (defaults, storage, block rules), content.js (blocking, pressing start, teach mode),
-app.js / app.html / app.css (all screens), deck.js (the quest card deck and its drawings), bg.js (redirects to the gate).
+app.js / app.html / app.css (all screens), deck.js (the quest card deck), art.js (card illustrations), bg.js (redirects to the gate).
 
 ## Defaults picked by Claude, not requested (user can change)
 Verse unlocks one site for 10 min; emergency break 15 min; Done unlocks after 5 min; XP = 10 + minutes (max 120).

@@ -10,30 +10,21 @@ const SUITS = {
   errand: { title: 'Errands & tasks', label: 'Errand', art: 'star' }
 };
 
-// Hand-drawn SVG friends. These strings are fixed; quest names never go through innerHTML.
-const face = y => `<circle cx="38" cy="${y}" r="3.2" fill="#4a2238"/><circle cx="62" cy="${y}" r="3.2" fill="#4a2238"/>
-  <path d="M45 ${y + 5}q5 6 10 0" fill="none" stroke="#4a2238" stroke-width="2.5" stroke-linecap="round"/>
-  <ellipse cx="30" cy="${y + 7}" rx="6" ry="3.5" fill="#ff8fbd" opacity=".75"/><ellipse cx="70" cy="${y + 7}" rx="6" ry="3.5" fill="#ff8fbd" opacity=".75"/>`;
-const ART = {
-  berry: `<path d="M50 90C28 80 12 58 17 40c5-16 23-14 33-8 10-6 28-8 33 8 5 18-11 40-33 50Z" fill="#ff9dbb" stroke="#d6337a" stroke-width="3"/>
-    <path d="M50 33c-6-2-16 0-20-7 9-3 14-1 17 2-1-8 0-13 3-17 3 4 4 9 3 17 3-3 8-5 17-2-4 7-14 5-20 7Z" fill="#a8ddb0" stroke="#5a9b6c" stroke-width="2.5" stroke-linejoin="round"/>${face(52)}`,
-  bloom: `<g fill="#d9c8ff" stroke="#8a6fd1" stroke-width="3"><circle cx="50" cy="23" r="19"/><circle cx="76" cy="42" r="19"/><circle cx="66" cy="73" r="19"/><circle cx="34" cy="73" r="19"/><circle cx="24" cy="42" r="19"/></g>
-    <circle cx="50" cy="51" r="27" fill="#fff1b8"/>${face(47)}`,
-  star: `<path d="M50 8l12 25 28 4-20 20 5 29-25-14-25 14 5-29-20-20 28-4Z" fill="#ffe08a" stroke="#d99a1e" stroke-width="4" stroke-linejoin="round"/>${face(48)}`,
-  bow: `<g fill="#ff9dbb" stroke="#d6337a" stroke-width="3" stroke-linejoin="round"><path d="M46 46C30 22 10 24 12 46s20 26 34 6Z"/><path d="M54 46c16-24 36-22 34 0s-20 26-34 6Z"/><path d="M45 55 32 82l10-3 5 9 7-31Z"/><path d="M55 55l13 27-10-3-5 9-7-31Z"/><circle cx="50" cy="49" r="10"/></g>`
-};
 function art(name) {
   const el = h('div', { className: 'art' });
   el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[name]}</svg>`;
   return el;
 }
 
-const cardBack = () => h('div', { className: 'pcard back' }, h('div', { className: 'frame' }, art('bow'), h('span', { textContent: 'side quest' })));
+const cardBack = () => h('div', { className: 'pcard back' }, h('div', { className: 'frame' },
+  h('div', { className: 'medal' }, art('bow')), h('span', { textContent: 'side quest' })));
 function cardFace(q) {
   const s = SUITS[q.type];
+  const scene = art(pictureFor(q, s.art));
+  scene.className = 'art scene';
   return h('div', { className: `pcard front ${q.type}` }, h('div', { className: 'frame' },
-    h('span', { className: 'suit', textContent: s.label }), art(s.art), h('strong', { textContent: q.name }),
-    h('span', { className: 'meta', textContent: q.type === 'project' ? `♡ Lv ${level(q.xp)} · ${q.progress}%` : '♡ ♡ ♡' })));
+    h('span', { className: 'suit', textContent: `♥ ${s.label} ♥` }), scene, h('strong', { textContent: q.name }),
+    h('span', { className: 'meta', textContent: q.type === 'project' ? `Lv ${level(q.xp)} · ${q.progress}%` : '✿ ✿ ✿' })));
 }
 
 function shuffleIds(ids) {

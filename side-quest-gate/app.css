@@ -24,17 +24,19 @@ input[type=number]{width:90px}
 /* ---------- quest card deck (cards stay pastel in dark mode) ---------- */
 .center{text-align:center;justify-content:center}
 .table{display:flex;justify-content:center;align-items:center;height:320px;perspective:900px}
-.pcard{width:190px;height:272px;padding:8px;border-radius:20px;background:#fff;color:#4a2238;border:2px solid #f6c3da;box-shadow:0 5px 14px #7a1f4a2e}
-.frame{height:100%;border-radius:13px;border:2px dashed #f29ac0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px;text-align:center;line-height:1.25}
-.art svg{display:block;width:92px;height:92px}
-.front strong{font-size:17px;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
-.suit{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-.meta{font-size:13px;color:#b02763}
-.front.project .frame{background:#ffeef5}
-.front.recurring .frame{background:#f3eeff;border-color:#b9a4ee}
-.front.errand .frame{background:#fff8e1;border-color:#efc766}
-.back .frame{justify-content:center;border-color:#fff;background:#ffb8d2 radial-gradient(#fff 3px,transparent 3.5px) 0 0/22px 22px}
-.back span{margin-top:10px;background:#fff;border-radius:20px;padding:3px 14px;font-weight:800;color:#d6337a}
+.table{border-radius:32px;background:radial-gradient(ellipse at center,#ff9ec43d,transparent 70%)}
+.pcard{width:190px;height:272px;padding:7px;border-radius:20px;background:#fff;color:#5a2545;box-shadow:0 2px 0 #eeb4d0,0 10px 22px #7a1f4a33}
+.frame{--tint:#ffe3ef;--edge:#f58fbc;height:100%;border-radius:14px;border:2px solid var(--edge);outline:2px dotted var(--edge);outline-offset:-7px;background:var(--tint);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:11px 10px;text-align:center;line-height:1.2}
+.art svg{display:block;width:100%;height:100%}
+.scene{width:112px;height:112px;flex:none;border-radius:56px 56px 18px 18px;padding:7px;background:radial-gradient(#fff 35%,#ffffff80);border:2px solid #fff;box-shadow:0 0 0 2px var(--edge)}
+.front strong{font-size:15px;width:100%;background:#fff;border-radius:10px;padding:4px 4px;box-shadow:0 2px 0 var(--edge);overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;flex:none}
+.suit{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#a3286a}
+.meta{font-size:12px;font-weight:700;color:#a3286a}
+.front.recurring .frame{--tint:#eee6ff;--edge:#a98ee8}
+.front.errand .frame{--tint:#fff3cf;--edge:#e9b84a}
+.back .frame{justify-content:center;--edge:#fff;background:radial-gradient(circle at 50% 50%,#fff 2.5px,transparent 3px) 0 0/24px 24px,repeating-linear-gradient(45deg,#ff8fbd 0 12px,#ff9fc6 12px 24px)}
+.medal{width:104px;height:104px;border-radius:50%;background:#fff;padding:9px;box-shadow:0 0 0 4px #ffd3e4,0 0 0 6px #fff}
+.back span{margin-top:18px;background:#fff;border-radius:20px;padding:4px 16px;font-weight:800;color:#c2367a}
 button.pile,button.pick{background:none;border:0;padding:0;border-radius:20px}
 button.pile{position:relative;width:190px;height:272px}
 button.pile .pcard{position:absolute;inset:0;transform:translate(calc((var(--i) - 2.5)*3px),calc((var(--i) - 2.5)*-3px)) rotate(calc((var(--i) - 2.5)*1.6deg));transition:transform .2s}
@@ -51,7 +53,7 @@ button.pile.empty{visibility:hidden}
 summary{cursor:pointer;font-weight:800;text-align:center;padding:10px}
 .spread{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-bottom:18px}
 .slot .pcard{width:160px;height:232px;font-weight:400}
-.slot .art svg{width:70px;height:70px}
-.slot .front strong{font-size:15px}
+.slot .scene{width:80px;height:80px;padding:5px}
+.slot .front strong{font-size:13px;font-weight:700}
 button.pick{transition:transform .15s}button.pick:hover{transform:translateY(-6px) rotate(-2deg)}
 @media (prefers-reduced-motion:reduce){.reveal,.pile.shuffling .pcard{animation:none}button.pile .pcard,button.pick{transition:none}}
