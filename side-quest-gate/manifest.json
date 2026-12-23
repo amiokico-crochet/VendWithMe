@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Side Quest Gate",
+  "version": "1.0.0",
+  "description": "Blocks distracting sites until you do a side quest or type a Bible verse.",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "bg.js", "scripts": ["bg.js"] },
+  "action": { "default_title": "Side Quest Gate", "default_icon": { "48": "icons/48.png", "128": "icons/128.png" } },
+  "icons": { "48": "icons/48.png", "128": "icons/128.png", "512": "icons/512.png", "1024": "icons/1024.png" },
+  "content_scripts": [{ "matches": ["http://*/*", "https://*/*"], "js": ["core.js", "content.js"], "run_at": "document_start" }]
+}
